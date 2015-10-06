@@ -40,11 +40,53 @@ The following is the still-developing process to import an updated OpenMRS v1.11
 
 ## Example from CIEL v2015-08-24 Import
 
+### Overview
+
+There were discrepancies in the number of concept and mappings and their states (e.g. active/retired) in OCL Export and in the MySQL Export. Upon further investigation, there were also discrepancies between which concepts/mappings existed in a source and which were members of the latest source version. Meaning, the import script was able to query and update the resource, but it did not appear in the OCL Export. Here is a summary of the statistics:
+
+```
+** CIEL OpenMRS v2015-08-24 Statistics **
+Total Mappings: 160857 (all are active)
+    Total QandA: 4742
+    Total Concept Set: 1842
+    Total RefMap: 154273 (excluding CIEL, which is not imported)
+Total Concepts: 51082
+    Active concepts: 49182
+    Retired concepts: 1900
+
+** OCL CIEL Mongo Source Version v2015-08-24 Statistics **
+Total Mappings: 161553     # 696 more than CIEL OpenMRS
+Total Concepts: 51083      # 1 more than CIEL OpenMRS -- already removed duplicate concept references
+
+** OCL CIEL Solr Source Version v2015-08-24 Statistics **
+Total Mappings: 161553      # This matches
+    Q-AND-A: 4870
+    CONCEPT-SET: 1842
+Total Concepts: 51084       # This probably means that one concept ID is invalid
+    Active: 49184           # Off by 2
+    Retired: 1900           # Matches
+
+** OCL CIEL v2015-08-24 Export Statistics **
+Total Mappings: 161553
+Total Concepts: 51084
+```
+
 ### Export Validation Log File Example
 
 __put an example in here__
 
 ### Solutions to the above export validation results
+
+* 2 sets of 2 concept versions for the same concept were members of the latest source version, meaning that 2 different versions of the same concepts were being exported.
+   * SOLUTION: Remove the duplicate concept versions from the source version
+
+```
+# Remove the two concept versions that both point to the same concepts
+db.sources_sourceversion.update(
+    { "_id" : ObjectId("55fc750a525c311ef1a57484") },
+    { $pull: { concepts: { $in: [ '5580b6f7525c312dca120f65', '5580b635525c312dca120bd3' ] } } }
+)
+```
 
 * 2 Q/A mapping(s) missing in OCL Export: These Q/A are not part of any source versions.
    * SOLUTION: Add to the v2015-08-24 mappings array.
