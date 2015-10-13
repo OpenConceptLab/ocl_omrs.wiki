@@ -2,6 +2,8 @@
 
 The following is the still-developing process to import an updated OpenMRS v1.11 dictionary into OCL:
 
+NOTE: Here are OpenMRS Concept Validation rules: https://wiki.openmrs.org/display/docs/Concept+Validation
+
 1. Create new CIEL source version in preparation for import using the OCL Web Interface
   * NOTE: This currently takes up to 3 days!!!
 2. Import latest release of CIEL OpenMRS v1.11 MySQL dump into my local MySQL. Andy Kanter provides this file via Dropbox as a zipped MySQL dump.
